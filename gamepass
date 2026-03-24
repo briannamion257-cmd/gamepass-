@@ -1,0 +1,107 @@
+local v1 = game:GetService("ReplicatedStorage")
+local v2 = game:GetService("Players")
+local v_u_3 = game:GetService("MarketplaceService")
+local v_u_4 = v2.LocalPlayer
+local v_u_5 = v1.RemoteEvents:WaitForChild("ChooseCharacter")
+local v6 = v1.RemoteEvents:WaitForChild("SlotUpdate")
+local v7 = script.Parent
+local v_u_8 = v7.MainFrame
+local v_u_9 = v7:WaitForChild("UpdateLogFrame")
+local v_u_10 = v_u_8.ScrollingFrame
+local v_u_11 = {
+	["PirenaBtn"] = 1745818971,
+	["AlenaBtn"] = 1745818971,
+	["AmihanBtn"] = 1745818971,
+	["DanayaBtn"] = 1745818971,
+	["MitenaBtn"] = 1744267328,
+	["CassiopeaBtn"] = 1744267328,
+	["AganeBtn"] = 1743464811,
+	["HagornBtn"] = 1743464811,
+	["GarganBtn"] = 1745561227
+}
+local v_u_12 = {
+	[1745818971] = {
+		"Livistie",
+		"Mandy_102",
+		"Little_CarIyYT1234",
+		"ashleybloxbur",
+		"Ezrie21"
+	},
+	[1744267328] = {
+		"Livistie",
+		"Mandy_102",
+		"Little_CarIyYT1234",
+		"ashleybloxbur",
+		"Ezrie21"
+	},
+	[1743464811] = {
+		"Livistie",
+		"Mandy_102",
+		"Little_CarIyYT1234",
+		"ashleybloxbur",
+		"Ezrie21"
+	},
+	[1745561227] = {
+		"Livistie",
+		"Mandy_102",
+		"Little_CarIyYT1234",
+		"ashleybloxbur",
+		"Ezrie21"
+	}
+}
+local function v_u_18(p13)
+	-- upvalues: (copy) v_u_11, (copy) v_u_12, (copy) v_u_4, (copy) v_u_3
+	local v14 = v_u_11[p13]
+	if not v14 then
+		return true
+	end
+	local v15 = v_u_12[v14] or {}
+	if table.find(v15, v_u_4.Name) then
+		return true
+	end
+	local v16, v17 = pcall(v_u_3.UserOwnsGamePassAsync, v_u_3, v_u_4.UserId, v14)
+	return v16 and v17
+end
+for _, v_u_19 in pairs(v_u_10:GetChildren()) do
+	if v_u_19:IsA("ImageButton") then
+		if not v_u_18(v_u_19.Name) then
+			v_u_19.ImageColor3 = Color3.fromRGB(150, 150, 150)
+			v_u_19.AutoButtonColor = false
+		end
+		v_u_19.MouseButton1Click:Connect(function()
+			-- upvalues: (copy) v_u_18, (copy) v_u_19, (copy) v_u_5, (copy) v_u_11, (copy) v_u_3, (copy) v_u_4
+			if v_u_18(v_u_19.Name) then
+				v_u_5:FireServer((v_u_19.Name:gsub("Btn", "")))
+			else
+				local v20 = v_u_11[v_u_19.Name]
+				if v20 then
+					v_u_3:PromptGamePassPurchase(v_u_4, v20)
+				end
+			end
+		end)
+	end
+end
+v_u_5:FireServer("Check")
+v_u_5.OnClientEvent:Connect(function(p21)
+	-- upvalues: (copy) v_u_8, (copy) v_u_9
+	if p21 == "Taken" then
+		warn("That character is already taken!")
+		return
+	elseif p21 == "AlreadyPicked" then
+		v_u_8.Visible = false
+		v_u_9.Visible = false
+		return
+	elseif p21 == "Success" then
+		v_u_8.Visible = false
+		v_u_9.Visible = false
+	elseif p21 == "GamepassRequired" then
+		warn("You need the gamepass to select this character!")
+	end
+end)
+v6.OnClientEvent:Connect(function(p22, p23)
+	-- upvalues: (copy) v_u_10
+	local v24 = v_u_10:FindFirstChild(p22 .. "Btn")
+	if v24 and v24:FindFirstChild("TakenFrame") then
+		v24.TakenFrame.Visible = p23
+	end
+end)
